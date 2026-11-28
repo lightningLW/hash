@@ -25,7 +25,7 @@ private:
         OCCUPIED,           //节点中存在值
         TOMBSONE,           //节点曾经存在值
     }; //!enum class SlotType Hash hasher;
-    size_t size;
+    size_t m_size;
     size_t cnt;
     Hash hasher;
     std::pair<SlotType, Node>* data;
@@ -100,10 +100,10 @@ public:
 }; //!class HashTable_linked
 
 template <typename Key, typename Value, typename Hash>
-HashTable_position<Key, Value, Hash>::HashTable_position(size_t _size) : size(_size)
+HashTable_position<Key, Value, Hash>::HashTable_position(size_t _size) : m_size(_size)
 {
     cnt = 0;
-    data = new std::pair<SlotType, Node>[size]{std::make_pair(SlotType::EMPTY, Node{})};
+    data = new std::pair<SlotType, Node>[m_size]{std::make_pair(SlotType::EMPTY, Node{})};
 }
 
 template <typename Key, typename Value, typename Hash>
@@ -115,7 +115,7 @@ HashTable_position<Key, Value, Hash>::~HashTable_position()
 template <typename Key, typename Value, typename Hash>
 void HashTable_position<Key, Value, Hash>::print() const
 {
-    for(size_t idx = 0; idx != size; ++idx)
+    for(size_t idx = 0; idx != m_size; ++idx)
     {
         if (data[idx].first == SlotType::OCCUPIED)
         {
@@ -127,7 +127,7 @@ void HashTable_position<Key, Value, Hash>::print() const
 template <typename Key, typename Value, typename Hash>
 size_t HashTable_position<Key, Value, Hash>::_insert(const Key &key, const Value &value)
 {
-    size_t idx = hasher(key) % size;
+    size_t idx = hasher(key) % m_size;
     size_t _idx = idx;
     while (true)
     {
@@ -151,13 +151,13 @@ size_t HashTable_position<Key, Value, Hash>::_insert(const Key &key, const Value
             std::cerr << __FUNCTION__ << " 插入失败!\n";
             break;
         }
-        if (idx == size)
+        if (idx == m_size)
         {
             idx = 0;
         }
     }
 
-    double rate = (double)cnt / (double) size;
+    double rate = (double)cnt / (double) m_size;
     if (rate > 0.5)
     {
         _2Capacity();
@@ -175,8 +175,8 @@ Value& HashTable_position<Key, Value, Hash>::insert(const Key &key, const Value 
 template <typename Key, typename Value, typename Hash>
 size_t HashTable_position<Key, Value, Hash>::_find(const Key &key) const
 {
-    size_t idx = hasher(key) % size;
-    while (idx != size)
+    size_t idx = hasher(key) % m_size;
+    while (idx != m_size)
     {
         if (data[idx].first == SlotType::EMPTY)
         {
@@ -189,7 +189,7 @@ size_t HashTable_position<Key, Value, Hash>::_find(const Key &key) const
         }
         ++idx;
     }
-    if (idx == size)
+    if (idx == m_size)
     {
         return -1;
     }
@@ -235,10 +235,10 @@ template <typename Key, typename Value, typename Hash>
 void HashTable_position<Key, Value, Hash>::_2Capacity()
 {
     auto _data = data;
-    size *= 2;
+    m_size *= 2;
     cnt = 0;
-    data = new std::pair<SlotType, Node>[size]{std::make_pair(SlotType::EMPTY, Node{})};
-    for (size_t _idx = 0; _idx != size / 2; ++_idx)
+    data = new std::pair<SlotType, Node>[m_size]{std::make_pair(SlotType::EMPTY, Node{})};
+    for (size_t _idx = 0; _idx != m_size / 2; ++_idx)
     {
         if (_data[_idx].first == SlotType::OCCUPIED)
         {
