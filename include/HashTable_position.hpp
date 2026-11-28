@@ -26,6 +26,7 @@ private:
         TOMBSONE,           //节点曾经存在值
     }; //!enum class SlotType Hash hasher;
     size_t size;
+    size_t cnt;
     Hash hasher;
     std::pair<SlotType, Node>* data;
 
@@ -43,6 +44,11 @@ private:
      * return size_t: 数组索引
     */
     size_t _insert(const Key& key, const Value& value);
+
+    /*
+     * @brief: 扩容2倍
+    */
+    void _2Capacity();
 public:
     /*
      * @brief: 构造函数
@@ -54,6 +60,14 @@ public:
      * @brief: 析构函数
     */
     ~HashTable_position();
+
+    /*
+     * @brief: 元素数量
+    */
+    size_t elemCnt() const
+    {
+        return cnt;
+    }
 
     /*
      * @brief: 插入新节点
@@ -88,6 +102,7 @@ public:
 template <typename Key, typename Value, typename Hash>
 HashTable_position<Key, Value, Hash>::HashTable_position(size_t _size) : size(_size)
 {
+    cnt = 0;
     data = new std::pair<SlotType, Node>[size]{std::make_pair(SlotType::EMPTY, Node{})};
 }
 
@@ -114,7 +129,6 @@ size_t HashTable_position<Key, Value, Hash>::_insert(const Key &key, const Value
 {
     size_t idx = hasher(key) % size;
     size_t _idx = idx;
-    bool isInsert = false;
     while (true)
     {
         // if ((data + idx) == nullptr)
@@ -123,21 +137,18 @@ size_t HashTable_position<Key, Value, Hash>::_insert(const Key &key, const Value
             data[idx].second.key = key;
             data[idx].second.value = value;
             data[idx].first = SlotType::OCCUPIED;
-            isInsert = true;
-            return idx;
+            ++cnt;
             break;
         }
         else if (data[idx].first == SlotType::OCCUPIED && data[idx].second.key == key)
         {
             data[idx].second.value = value;
-            isInsert = true;
-            return idx;
             break;
         }
         ++idx;
         if (_idx == idx)
         {
-            isInsert = false;
+            std::cerr << __FUNCTION__ << " 插入失败!\n";
             break;
         }
         if (idx == size)
@@ -145,12 +156,13 @@ size_t HashTable_position<Key, Value, Hash>::_insert(const Key &key, const Value
             idx = 0;
         }
     }
-    if (isInsert == false)
-    {
-        //TODO: 插入失败, 数组空间已满, 需要扩容
-        return -1;
-    }
 
+    double rate = (double)cnt / (double) size;
+    if (rate > 0.5)
+    {
+        _2Capacity();
+    }
+    return idx;
 }
 
 template <typename Key, typename Value, typename Hash>
@@ -213,7 +225,26 @@ bool HashTable_position<Key, Value, Hash>::remove(const Key &key)
     }
     else
     {
+        --cnt;
         data[idx].first = SlotType::TOMBSONE;
+        return true;
+    }
+}
+
+template <typename Key, typename Value, typename Hash>
+void HashTable_position<Key, Value, Hash>::_2Capacity()
+{
+    auto _data = data;
+    size *= 2;
+    cnt = 0;
+    data = new std::pair<SlotType, Node>[size]{std::make_pair(SlotType::EMPTY, Node{})};
+    for (size_t _idx = 0; _idx != size / 2; ++_idx)
+    {
+        if (_data[_idx].first == SlotType::OCCUPIED)
+        {
+            // size_t idx = hasher(_data[_idx].second.key) % (size);
+            _insert(_data[_idx].second.key, _data[_idx].second.value);
+        }
     }
 }
 #endif //!__HASHTABLE_POSITION_HPP__

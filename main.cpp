@@ -25,14 +25,24 @@ int main()
 
     //开放式定位法
     HashTable_position<int, std::string> hash1(11);
-    hash1.insert(1, "liwei1");
-    hash1.insert(2, "liwei2");
-    hash1.insert(2, "liwei_");
-
-    // hash1[2] = "text";
-    std::cout << hash1[1] << std::endl;
-
+    hash1.insert(1, "1");
+    hash1.insert(2, "2");
+    hash1.insert(3, "3");
+    hash1.insert(4, "4");
+    hash1.insert(5, "5");
+    hash1.insert(6, "6");
+    hash1.insert(7, "7");
+    hash1.insert(1, "_1");
+    std::cout << hash1.elemCnt() << std::endl;
+    hash1.print();
+    hash1.remove(1);
+    std::cout << hash1.elemCnt() << std::endl;
+    hash1.print();
+    hash1[1] = "__1";
+    std::cout << hash1.elemCnt() << std::endl;
     hash1.print();
 
+    // hash1.print();
+    //
     return 0;
 }
