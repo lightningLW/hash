@@ -26,8 +26,6 @@ private:
     size_t size;
     Node** data;
 
-    //TODO: 重新调整数组长度
-    size_t _resize(size_t new_size);
     /*
      * @brief: 遍历当前链表
      * @param fiirst: 链表的头
@@ -42,6 +40,10 @@ public:
      * @param _size: 散列表的默认长度
     */
     HashTable_linked(size_t _size = 31);
+    /*
+     * @brief: 析构函数
+    */
+    ~HashTable_linked();
 
     /*
      * @brief: 插入数据到哈希表
@@ -76,6 +78,23 @@ template <typename Key, typename Value, typename Hash>
 HashTable_linked<Key, Value, Hash>::HashTable_linked(size_t _size) : size(_size)
 {
     data = new Node*[size]{};
+}
+
+template <typename Key, typename Value, typename Hash>
+HashTable_linked<Key, Value, Hash>::~HashTable_linked()
+{
+    for (size_t idx = 0; idx != size; ++idx)
+    {
+        Node* curNode = data[idx];
+        Node* preNode = data[idx];
+        while (curNode != nullptr)
+        {
+            curNode = curNode->next;
+            delete preNode;
+            preNode = curNode;
+        }
+    }
+    delete []data;
 }
 
 template <typename Key, typename Value, typename Hash>
