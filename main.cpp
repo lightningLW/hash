@@ -4,14 +4,21 @@
 
 #include <iostream>
 #include "AutoHash.hpp"
+#include "HashTable_linked.hpp"
 
 int main()
 {
-    AutoHash<std::string> a;
-    std::cout << a("abc") << std::endl;
-    std::cout << a("aac") << std::endl;
-    std::cout << a("cba") << std::endl;
+    // AutoHash<std::string> a;
+    // std::cout << a("abc") << std::endl;
+    // std::cout << a("aac") << std::endl;
+    // std::cout << a("cba") << std::endl;
+    //
+    // std::cout << AutoHash<int>{}(123) << std::endl;
 
-    std::cout << AutoHash<int>{}(123) << std::endl;
+    HashTable_linked<int, std::string> hash0;
+    hash0.insert(12, "abc");
+    hash0.insert(1212, "abc");
+    hash0.insert(12, "cba");
+
     return 0;
 }
