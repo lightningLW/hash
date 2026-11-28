@@ -20,5 +20,15 @@ int main()
     hash0.insert(1212, "abc");
     hash0.insert(12, "cba");
 
+    HashTable_linked<int, std::string>::Node* res = hash0.find(1212);
+    if (res == nullptr)
+    {
+        std::cout << "search  fail!" << std::endl;
+    }
+    else
+    {
+        std::cout << res->value << std::endl;
+    }
+
     return 0;
 }
