@@ -15,20 +15,16 @@ int main()
     //
     // std::cout << AutoHash<int>{}(123) << std::endl;
 
-    HashTable_linked<int, std::string> hash0;
+    HashTable_linked<int, std::string> hash0(11);
     hash0.insert(12, "abc");
     hash0.insert(1212, "abc");
-    hash0.insert(12, "cba");
+    hash0.insert(13, "vba");
+    hash0.insert(15, "aba");
+    hash0.insert(23, "iba");
 
-    HashTable_linked<int, std::string>::Node* res = hash0.find(1212);
-    if (res == nullptr)
-    {
-        std::cout << "search  fail!" << std::endl;
-    }
-    else
-    {
-        std::cout << res->value << std::endl;
-    }
+    hash0.print();
+    hash0.remove(23);
+    hash0.print();
 
     return 0;
 }
